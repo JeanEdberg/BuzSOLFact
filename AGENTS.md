@@ -543,3 +543,30 @@ aparecen como `file_editor`, hay que extraerlas aparte del `tool_call` de
 desde `getcomposer.org`. Sin `.env` la suite falla entera con
 `MissingAppKeyException`: copiar `.env.example`, `php artisan key:generate`,
 y apuntar `DB_CONNECTION=sqlite` a `database/database.sqlite`.
+
+## Entorno de pruebas local (2026-11-30)
+
+PHP 8.4 desaparece tras cada reinicio del entorno. Para levantarlo de nuevo:
+
+```bash
+sudo -n apt-get update -q
+sudo -n apt-get install -y -q php8.4-cli php8.4-bcmath php8.4-soap php8.4-gd \
+  php8.4-zip php8.4-mbstring php8.4-xml php8.4-curl php8.4-sqlite3 unzip
+cd /workspace/api-sunat
+INMOA_SUPERADMIN_PASSWORD='...' INMOA_ADMIN_PASSWORD='...' \
+  php artisan migrate:fresh --seed --force
+INMOA_SUPERADMIN_PASSWORD='...' INMOA_ADMIN_PASSWORD='...' \
+  php artisan db:seed --class=InmoaSeeder --force
+RAIZ_BACKEND=/workspace/api-sunat bash scripts/dev-up.sh
+```
+
+Detalles que cuestan tiempo si se olvidan:
+
+- `InmoaSeeder` omite los usuarios si faltan `INMOA_SUPERADMIN_PASSWORD` /
+  `INMOA_ADMIN_PASSWORD`; hay que pasarlas en el comando.
+- El login devuelve el token en `access_token`, no en `token`.
+- `dispatch_guides` exige `cod_traslado`, `mod_traslado`, `partida`, `llegada`,
+  `detalles` y usa `client_id` (la relación se llama `destinatario`).
+- `invoices.detalles` es NOT NULL.
+- `dev-up.sh` acepta `RAIZ_BACKEND`; por defecto apunta a `/tmp`, que se borra
+  en los reinicios.
