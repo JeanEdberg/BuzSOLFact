@@ -426,9 +426,14 @@ Notas de entorno y convenciones del backend:
   (`/Image`) en cada formato; los documentos se crean con `Model::create()` (no
   existen factories de `Invoice`/`Boleta`).
 - **Trait de configuración**: `Company` usa `HasCompanyConfigurations` (tabla
-  `company_configurations`), no `ConfigurableCompany`. Las credenciales GRE viven
+  `company_configurations`), no `ConfigurableCompany` (eliminado). Las credenciales GRE viven
   en columnas `gre_*` de `companies` y se leen con `getConfig('credenciales_gre.{modo}')`
   / `greCredentialsForMode($modo)`. `setGreCredentials($modo, $credenciales)`.
+- **Tipos de configuración persistibles**: la migración `clean_company_configurations`
+  redujo el CHECK de `company_configurations.config_type` a cuatro valores
+  (`CompanyConfiguration::PERSISTED_CONFIG_TYPES`). `CONFIG_TYPES` conserva entradas
+  históricas; escribir una de ellas rompe con `CHECK constraint failed`. Los endpoints
+  y credenciales se resuelven desde columnas de `companies`, no desde esta tabla.
 - **Tests**: los endpoints de documentos están bajo `auth:sanctum`; las pruebas
   deben autenticar (`$this->actingAs(User::factory()->create())`). Los factories de
   notas y guías ya existían; el de guías tenía una coma faltante tras `vehiculo`.
